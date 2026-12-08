@@ -248,16 +248,6 @@ export default function ReadonlyApp() {
     };
   }, [doc, editing, outlineOpen, theme]);
 
-  // 窗口关闭时清理外部文件的会话或句柄
-  useEffect(() => {
-    const dispose = () => externalRef.current?.dispose();
-    window.addEventListener('pagehide', dispose);
-    return () => {
-      window.removeEventListener('pagehide', dispose);
-      dispose();
-    };
-  }, []);
-
   const save = useCallback(async () => {
     const found = externalRef.current;
     if (!found || !dirtyRef.current) return;

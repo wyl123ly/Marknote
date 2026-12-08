@@ -18,8 +18,6 @@ export type ExternalDoc = {
   read: () => Promise<string>;
   authorize: () => Promise<boolean>;
   write: (content: string) => Promise<void>;
-  /** 窗口关闭时调用：清理会话或句柄 */
-  dispose: () => void;
 };
 
 type WritableFile = { write(data: string): Promise<void>; close(): Promise<void> };
@@ -112,11 +110,36 @@ async function idbDelete(id: string): Promise<void> {
   }
 }
 
+/** 清理很久以前留下的句柄：网页里分不清窗口是关闭还是刷新，所以按时间清 */
+async function sweepStaleHandles(maxAgeMs = 12 * 60 * 60 * 1000): Promise<void> {
+  const db = await openDb();
+  try {
+    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const request = tx.objectStore(STORE).getAllKeys();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error ?? new Error('读取本地存储失败'));
+    });
+    const now = Date.now();
+    for (const key of keys) {
+      const id = String(key);
+      const record = await idbGet<StoredHandle>(id);
+      if (!record || now - record.createdAt > maxAgeMs) await idbDelete(id);
+    }
+  } finally {
+    db.close();
+  }
+}
+
 /* ---------- 打开外部文件 ---------- */
+
+/** 存进 IndexedDB 的记录：句柄加上时间，过期后由只读窗口顺手清理 */
+type StoredHandle = { handle: FileHandle; createdAt: number };
 
 async function storeHandle(handle: FileHandle): Promise<ExternalRef> {
   const id = randomId();
-  await idbPut(id, handle);
+  const record: StoredHandle = { handle, createdAt: Date.now() };
+  await idbPut(id, record);
   return { id, name: handle.name };
 }
 
@@ -228,12 +251,12 @@ export async function loadExternalDoc(id: string): Promise<ExternalDoc | null> {
       write: async (content) => {
         await write(id, content);
       },
-      // 桌面版的会话由主进程在窗口关闭时清理
-      dispose: () => undefined,
     };
   }
 
-  const handle = await idbGet<FileHandle>(id);
+  void sweepStaleHandles().catch(() => undefined);
+  const record = await idbGet<StoredHandle>(id);
+  const handle = record?.handle ?? null;
   if (handle && handle.kind === 'file') {
     return {
       id,
@@ -250,9 +273,6 @@ export async function loadExternalDoc(id: string): Promise<ExternalDoc | null> {
         await writable.write(content);
         await writable.close();
       },
-      dispose: () => {
-        void idbDelete(id);
-      },
     };
   }
 
@@ -268,9 +288,6 @@ export async function loadExternalDoc(id: string): Promise<ExternalDoc | null> {
     authorize: async () => false,
     write: async () => {
       throw new Error('当前浏览器不支持写入本地文件');
-    },
-    dispose: () => {
-      sessionStorage.removeItem(SESSION_PREFIX + id);
     },
   };
 }
