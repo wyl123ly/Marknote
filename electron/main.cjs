@@ -19,6 +19,8 @@ const OVERLAY_COLORS = {
 
 let mainWindow = null;
 let serverOrigin = null;
+/** 用了系统窗口按钮（titleBarOverlay）的窗口，主题变化时要同步按钮颜色 */
+const overlayWindows = new Set();
 /** 只读窗口 */
 const readonlyWindows = new Set();
 /** 外部文件会话：id -> { path, authorized }。授权只对这次打开有效 */
@@ -125,10 +127,12 @@ function createWindow() {
     },
   });
 
+  overlayWindows.add(mainWindow);
   mainWindow.loadURL(serverOrigin + '/');
   attachLinkHandlers(mainWindow);
 
   mainWindow.on('closed', () => {
+    overlayWindows.delete(mainWindow);
     mainWindow = null;
   });
 }
@@ -162,8 +166,10 @@ function createReadonlyWindow(params) {
     },
   });
   readonlyWindows.add(win);
+  overlayWindows.add(win);
   win.on('closed', () => {
     readonlyWindows.delete(win);
+    overlayWindows.delete(win);
     // 授权只管这一次打开：窗口关掉，会话就作废
     if (sessionId) externalSessions.delete(sessionId);
   });
@@ -218,7 +224,8 @@ function mdFileFromArgv(argv) {
 
 ipcMain.on('marknote:theme', (event, theme) => {
   const win = BrowserWindow.fromWebContents(event.sender);
-  if (!win) return;
+  // 每个窗口各自同步自己的系统窗口按钮颜色
+  if (!win || win.isDestroyed() || !overlayWindows.has(win)) return;
   const colors = OVERLAY_COLORS[theme] ?? OVERLAY_COLORS.light;
   win.setTitleBarOverlay({ ...colors, height: TITLEBAR_HEIGHT });
 });
