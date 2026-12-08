@@ -2,7 +2,26 @@
   "name": "marknote",
   "version": "0.1.0",
   "private": true,
-  "description": "类 Typora 的 Web Markdown 编辑器（PoC）",
+  "description": "极简的 Markdown 编辑器：即时渲染、文件树、大纲与导出，提供 Web 版与 Windows 桌面版",
+  "keywords": [
+    "markdown",
+    "editor",
+    "vditor",
+    "notes",
+    "electron"
+  ],
+  "author": "wyl123ly",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wyl123ly/Marknote.git"
+  },
+  "homepage": "https://github.com/wyl123ly/Marknote#readme",
+  "bugs": {
+    "url": "https://github.com/wyl123ly/Marknote/issues"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -12,7 +31,8 @@
     "build": "vite build",
     "start": "tsx server/index.ts",
     "typecheck": "tsc --noEmit",
-    "build:desktop": "npm run build && node scripts/build-desktop.mjs"
+    "build:desktop": "npm run build && node scripts/build-desktop.mjs",
+    "build:icon": "node scripts/make-icon.mjs"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
