@@ -1,0 +1,130 @@
+/* Newsprint 风格内容主题：衬线字体、两端对齐、报纸式标题 */
+.vditor-reset {
+  color: #2e2a25;
+  font-family: Georgia, 'Times New Roman', 'Songti SC', SimSun, 'Noto Serif CJK SC', serif;
+  font-size: 17px;
+  line-height: 1.8;
+  text-align: justify;
+  word-wrap: break-word;
+}
+
+.vditor-reset h1,
+.vditor-reset h2,
+.vditor-reset h3,
+.vditor-reset h4,
+.vditor-reset h5,
+.vditor-reset h6 {
+  margin: 1.5em 0 0.6em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  color: #1f1c18;
+}
+
+.vditor-reset h1 {
+  font-size: 2em;
+  text-align: center;
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid #2e2a25;
+}
+
+.vditor-reset h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid #b9b1a0;
+}
+
+.vditor-reset h3 {
+  font-size: 1.25em;
+}
+
+.vditor-reset p {
+  margin: 0 0 1em;
+}
+
+.vditor-reset a {
+  color: #8a5a2b;
+  text-decoration: underline;
+}
+
+.vditor-reset blockquote {
+  margin: 0 0 1em;
+  padding: 0 1em;
+  font-style: italic;
+  color: #5c554a;
+  border-left: 3px solid #b9b1a0;
+  border-radius: 3px;
+}
+
+.vditor-reset code:not(.hljs):not(.highlight-chroma) {
+  font-family: Consolas, Menlo, Courier, monospace;
+  font-size: 0.88em;
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: #e9e4d8;
+  color: #7a3b12;
+}
+
+.vditor-reset pre {
+  border-radius: 8px;
+}
+
+.vditor-reset hr {
+  height: 1px;
+  margin: 1.8em 0;
+  border: 0;
+  background-color: #b9b1a0;
+}
+
+.vditor-reset table {
+  width: auto;
+  border-collapse: collapse;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vditor-reset table th,
+.vditor-reset table td {
+  padding: 6px 13px;
+  border: 1px solid #b9b1a0;
+}
+
+.vditor-reset table th {
+  background-color: #e9e4d8;
+}
+
+.vditor-reset table tr {
+  background-color: #f9f6f0;
+}
+
+/* Vditor 自带一条 tbody 隔行样式，优先级更高，这里补一条同优先级的 */
+.vditor-reset table tbody tr:nth-child(2n) {
+  background-color: #f1ece0;
+}
+
+.vditor-reset img {
+  max-width: 100%;
+}
+
+/* Typora 风格：不显示 Vditor 默认的块级标签（H1、^F、"A" 等） */
+.vditor-ir .vditor-reset > h1::before,
+.vditor-ir .vditor-reset > h2::before,
+.vditor-ir .vditor-reset > h3::before,
+.vditor-ir .vditor-reset > h4::before,
+.vditor-ir .vditor-reset > h5::before,
+.vditor-ir .vditor-reset > h6::before,
+.vditor-ir div[data-type='link-ref-defs-block']::before,
+.vditor-ir div[data-type='footnotes-block']::before,
+.vditor-ir .vditor-toc::before,
+.vditor-wysiwyg > .vditor-reset > h1::before,
+.vditor-wysiwyg > .vditor-reset > h2::before,
+.vditor-wysiwyg > .vditor-reset > h3::before,
+.vditor-wysiwyg > .vditor-reset > h4::before,
+.vditor-wysiwyg > .vditor-reset > h5::before,
+.vditor-wysiwyg > .vditor-reset > h6::before,
+.vditor-wysiwyg div.vditor-wysiwyg__block::before,
+.vditor-wysiwyg div[data-type='link-ref-defs-block']::before,
+.vditor-wysiwyg div[data-type='footnotes-block']::before,
+.vditor-wysiwyg .vditor-toc::before {
+  content: none;
+}

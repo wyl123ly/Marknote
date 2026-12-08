@@ -1,0 +1,242 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 选中文字的颜色跟随主题 */
+::selection {
+  background: var(--selection);
+  color: inherit;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* 三行布局：标题栏、主体、状态栏 */
+.app {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) minmax(0, 1fr) var(--statusbar-h);
+  height: 100%;
+}
+
+/* 主体是一张桌面：侧栏与大纲坐在桌面上，写作区是浮在中间的一张纸 */
+.main {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--outline-w);
+  min-height: 0;
+  padding: var(--main-gap);
+  background: var(--bg-chrome);
+  /* 始终保持三条轨道，收起时把宽度过渡到 0，开合才不会跳变 */
+  transition: grid-template-columns 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.main.no-sidebar {
+  grid-template-columns: 0px minmax(0, 1fr) var(--outline-w);
+}
+
+.main.no-outline {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 0px;
+}
+
+.main.no-sidebar.no-outline {
+  grid-template-columns: 0px minmax(0, 1fr) 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main {
+    transition: none;
+  }
+}
+
+/* 桌面版：标题栏可以拖动窗口，右侧给系统的窗口控制按钮让位 */
+.is-desktop .titlebar {
+  -webkit-app-region: drag;
+  padding-right: 140px;
+}
+
+.is-desktop .titlebar button,
+.is-desktop .titlebar .menu-panel {
+  -webkit-app-region: no-drag;
+}
+
+/* 标题栏 */
+.titlebar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  background: var(--bg-chrome);
+}
+
+.titlebar-side {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.titlebar-side--end {
+  justify-content: flex-end;
+}
+
+.titlebar-title {
+  max-width: 46vw;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.titlebar-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: var(--border-strong);
+}
+
+/* 按钮 */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.icon-btn.active {
+  background: var(--bg-active);
+  color: var(--accent);
+}
+
+.text-btn {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text);
+  transition: background-color 0.12s;
+}
+
+.text-btn:hover {
+  background: var(--bg-hover);
+}
+
+.text-btn--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.text-btn--primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+.text-btn--danger {
+  border-color: transparent;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.text-btn--danger:hover {
+  background: var(--danger);
+  filter: brightness(1.08);
+}
+
+/* 状态栏 */
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: var(--bg-chrome);
+  color: var(--text-faint);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.statusbar-root {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusbar-notice {
+  color: var(--text-secondary);
+}
+
+.statusbar-sel {
+  color: var(--accent);
+}
+
+.statusbar-read {
+  color: var(--text-faint);
+}
+
+.statusbar-error {
+  color: var(--danger);
+}
+
+.statusbar-spacer {
+  flex: 1;
+}
+
+.statusbar-state--dirty {
+  color: var(--accent);
+}
+
+.statusbar-state--error {
+  color: var(--danger);
+}

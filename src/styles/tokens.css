@@ -1,0 +1,96 @@
+/* 设计令牌：颜色、尺寸、阴影、字体 */
+:root {
+  --bg: #ffffff;
+  --bg-chrome: #fafafa;
+  --bg-elevated: #ffffff;
+  --bg-hover: rgba(15, 15, 15, 0.05);
+  --bg-active: rgba(47, 111, 222, 0.1);
+  --bg-selected: rgba(47, 111, 222, 0.13);
+  --selection: rgba(47, 111, 222, 0.22);
+
+  --border: #ebebea;
+  --border-strong: #dcdcd9;
+
+  --text: #2c2c2b;
+  --text-secondary: #5f5f5c;
+  --text-muted: #8e8e8a;
+  --text-faint: #b3b3af;
+
+  --accent: #2f6fde;
+  --accent-contrast: #ffffff;
+  --danger: #c9372c;
+  --warning-bg: #fff7e6;
+  --warning-border: #f2d59b;
+
+  --titlebar-h: 44px;
+  --statusbar-h: 28px;
+  --sidebar-w: 248px;
+  --outline-w: 232px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --main-gap: 10px;
+
+  --shadow-sheet: 0 1px 2px rgba(15, 15, 15, 0.04), 0 10px 28px rgba(15, 15, 15, 0.07);
+  --shadow-pop: 0 10px 32px rgba(15, 15, 15, 0.12), 0 2px 6px rgba(15, 15, 15, 0.06);
+  --shadow-modal: 0 24px 64px rgba(15, 15, 15, 0.22), 0 2px 8px rgba(15, 15, 15, 0.08);
+
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #1f2023;
+  --bg-chrome: #232428;
+  --bg-elevated: #2b2d31;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(110, 168, 255, 0.16);
+  --bg-selected: rgba(110, 168, 255, 0.2);
+  --selection: rgba(110, 168, 255, 0.32);
+
+  --border: #2f3135;
+  --border-strong: #3c3f44;
+
+  --text: #d8dade;
+  --text-secondary: #a9adb4;
+  --text-muted: #868b93;
+  --text-faint: #62676f;
+
+  --accent: #6ea8ff;
+  --accent-contrast: #10131a;
+  --danger: #ff8a80;
+  --warning-bg: #3a3320;
+  --warning-border: #6b5a2a;
+
+  --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-pop: 0 12px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+[data-theme='newsprint'] {
+  --bg: #f6f3ec;
+  --bg-chrome: #efeae0;
+  --bg-elevated: #f9f6f0;
+  --bg-hover: rgba(60, 45, 20, 0.06);
+  --bg-active: rgba(138, 90, 43, 0.12);
+  --bg-selected: rgba(138, 90, 43, 0.16);
+  --selection: rgba(138, 90, 43, 0.24);
+
+  --border: #dfd8c9;
+  --border-strong: #cfc6b3;
+
+  --text: #2e2a25;
+  --text-secondary: #5c554a;
+  --text-muted: #8a8273;
+  --text-faint: #aaa292;
+
+  --accent: #8a5a2b;
+  --accent-contrast: #ffffff;
+  --danger: #a3342b;
+  --warning-bg: #f3e7c9;
+  --warning-border: #dcc48a;
+
+  --shadow-sheet: 0 1px 2px rgba(60, 45, 20, 0.06), 0 10px 28px rgba(60, 45, 20, 0.09);
+}

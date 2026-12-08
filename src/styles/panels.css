@@ -1,0 +1,371 @@
+/* 侧栏与大纲：坐在桌面底色上，没有自己的边框，收起动画时裁掉溢出的内容 */
+.sidebar,
+.outline {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* 固定列位：面板收起后组件卸载，剩下的子元素也不会补位 */
+.sidebar {
+  grid-column: 1;
+  padding-right: 8px;
+}
+
+.outline {
+  grid-column: 3;
+  padding-left: 8px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 0 8px 0 14px;
+  flex: none;
+}
+
+.panel-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--text-faint);
+}
+
+/* 平时半透明可见，悬停或聚焦时全亮：既不抢眼，也不至于找不到 */
+.panel-actions {
+  display: flex;
+  gap: 1px;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.sidebar:hover .panel-actions,
+.panel-actions:focus-within {
+  opacity: 1;
+}
+
+.panel-actions .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+/* 文件树 */
+.tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 6px 14px;
+}
+
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree-empty {
+  margin: 12px 8px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding-right: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.tree-item:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.tree-item.active {
+  background: var(--bg-selected);
+  color: var(--accent);
+}
+
+.tree-item.drag-over {
+  background: var(--bg-active);
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+}
+
+.tree.drag-over-root {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tree-caret {
+  flex: none;
+  color: var(--text-faint);
+  transition: transform 0.12s;
+}
+
+.tree-caret--open {
+  transform: rotate(90deg);
+}
+
+.tree-caret--leaf {
+  visibility: hidden;
+}
+
+.tree-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.tree-icon--file {
+  color: var(--text-faint);
+}
+
+.tree-item.active .tree-icon {
+  color: var(--accent);
+}
+
+.tree-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-rename {
+  width: calc(100% - 12px);
+  height: 26px;
+  margin: 1px 6px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  outline: none;
+}
+
+/* 大纲 */
+.outline-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 6px 14px;
+}
+
+.outline-body ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+.outline-body ul ul {
+  padding-left: 12px;
+}
+
+.outline-body li > span[data-target-id] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.outline-body li > span[data-target-id]:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* 当前所在章节：跟随滚动位置自动高亮 */
+.outline-body li > span[data-target-id].outline-active {
+  background: var(--bg-selected);
+  color: var(--accent);
+}
+
+.outline-body li > span[data-target-id].outline-active svg {
+  color: var(--accent);
+}
+
+.outline-body li > span[data-target-id] > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.outline-body svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: currentColor;
+  color: var(--text-faint);
+}
+
+.outline-empty {
+  margin: 10px 8px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* 下拉菜单与右键菜单 */
+.dropdown {
+  position: relative;
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 208px;
+  padding: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+}
+
+.context-menu {
+  position: fixed;
+  right: auto;
+}
+
+@keyframes mn-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.menu-panel,
+.modal {
+  animation: mn-pop 0.13s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel,
+  .modal {
+    animation: none;
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.menu-item:disabled {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.menu-item--danger,
+.menu-item--danger .menu-item-icon {
+  color: var(--danger);
+}
+
+.menu-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.menu-item-icon--hidden {
+  visibility: hidden;
+}
+
+.menu-item-label {
+  flex: 1;
+}
+
+.menu-item-shortcut {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--border);
+}
+
+.menu-label {
+  padding: 6px 9px 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+/* 确认框 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 15, 15, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  width: 340px;
+  padding: 20px 22px 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal-hint {
+  margin: 0 0 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

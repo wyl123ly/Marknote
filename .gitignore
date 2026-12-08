@@ -1,0 +1,17 @@
+node_modules/
+dist/
+
+# 桌面版构建产物
+release/
+release2/
+electron/server.cjs
+MarkNote-Setup-*.exe
+*.blockmap
+builder-debug.yml
+
+# 源码快照与验证用的截图
+*.zip
+ui-*.png
+
+# 应用内的回收站
+notes/.trash/

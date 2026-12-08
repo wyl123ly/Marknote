@@ -1,0 +1,145 @@
+/* MarkNote 浅色内容主题：参照 Typora GitHub 主题的排版 */
+.vditor-reset {
+  color: #333;
+  font-family: 'Open Sans', 'Clear Sans', 'Helvetica Neue', Helvetica, Arial, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  word-wrap: break-word;
+}
+
+.vditor-reset h1,
+.vditor-reset h2,
+.vditor-reset h3,
+.vditor-reset h4,
+.vditor-reset h5,
+.vditor-reset h6 {
+  margin: 1.4em 0 0.6em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1f2328;
+}
+
+.vditor-reset h1 {
+  font-size: 2.1em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eaecef;
+}
+
+.vditor-reset h2 {
+  font-size: 1.65em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #eaecef;
+}
+
+.vditor-reset h3 {
+  font-size: 1.35em;
+}
+
+.vditor-reset h4 {
+  font-size: 1.15em;
+}
+
+.vditor-reset h5 {
+  font-size: 1em;
+}
+
+.vditor-reset h6 {
+  font-size: 0.95em;
+  color: #6a737d;
+}
+
+.vditor-reset p {
+  margin: 0 0 1em;
+}
+
+.vditor-reset a {
+  color: #2f6fde;
+  text-decoration: none;
+}
+
+.vditor-reset a:hover {
+  text-decoration: underline;
+}
+
+.vditor-reset blockquote {
+  margin: 0 0 1em;
+  padding: 0 1em;
+  color: #6a737d;
+  border-left: 0.25em solid #dfe2e5;
+  border-radius: 3px;
+}
+
+.vditor-reset code:not(.hljs):not(.highlight-chroma) {
+  font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+  font-size: 0.9em;
+  padding: 0.15em 0.35em;
+  border-radius: 5px;
+  background: rgba(27, 31, 35, 0.06);
+  color: #c7254e;
+}
+
+.vditor-reset pre {
+  border-radius: 10px;
+}
+
+.vditor-reset hr {
+  height: 2px;
+  margin: 1.6em 0;
+  border: 0;
+  background-color: #eaecef;
+}
+
+.vditor-reset table {
+  width: auto;
+  border-collapse: collapse;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vditor-reset table th,
+.vditor-reset table td {
+  padding: 6px 13px;
+  border: 1px solid #dfe2e5;
+}
+
+.vditor-reset table tr {
+  background-color: #fff;
+  border-top: 1px solid #c6cbd1;
+}
+
+.vditor-reset table tr:nth-child(2n) {
+  background-color: #f6f8fa;
+}
+
+/* Vditor 自带一条 tbody 隔行样式，优先级更高，这里补一条同优先级的 */
+.vditor-reset table tbody tr:nth-child(2n) {
+  background-color: #f6f8fa;
+}
+
+.vditor-reset img {
+  max-width: 100%;
+}
+
+/* Typora 风格：不显示 Vditor 默认的块级标签（H1、^F、"A" 等） */
+.vditor-ir .vditor-reset > h1::before,
+.vditor-ir .vditor-reset > h2::before,
+.vditor-ir .vditor-reset > h3::before,
+.vditor-ir .vditor-reset > h4::before,
+.vditor-ir .vditor-reset > h5::before,
+.vditor-ir .vditor-reset > h6::before,
+.vditor-ir div[data-type='link-ref-defs-block']::before,
+.vditor-ir div[data-type='footnotes-block']::before,
+.vditor-ir .vditor-toc::before,
+.vditor-wysiwyg > .vditor-reset > h1::before,
+.vditor-wysiwyg > .vditor-reset > h2::before,
+.vditor-wysiwyg > .vditor-reset > h3::before,
+.vditor-wysiwyg > .vditor-reset > h4::before,
+.vditor-wysiwyg > .vditor-reset > h5::before,
+.vditor-wysiwyg > .vditor-reset > h6::before,
+.vditor-wysiwyg div.vditor-wysiwyg__block::before,
+.vditor-wysiwyg div[data-type='link-ref-defs-block']::before,
+.vditor-wysiwyg div[data-type='footnotes-block']::before,
+.vditor-wysiwyg .vditor-toc::before {
+  content: none;
+}

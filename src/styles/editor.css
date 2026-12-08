@@ -1,0 +1,142 @@
+/* 中间栏：浮在桌面上的一张纸 */
+.editor-pane {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+}
+
+.editor-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.editor-host {
+  height: 100%;
+}
+
+/* 工具栏始终隐藏，只保留键盘快捷键 */
+.editor-host .vditor-toolbar {
+  display: none;
+}
+
+/* 空文档的占位提示：空文档时编辑区没有子元素，光标正好停在提示文字前面 */
+.editor-host.mn-empty .vditor-ir .vditor-reset::before {
+  content: '开始写作…';
+  color: var(--text-faint);
+  pointer-events: none;
+  user-select: none;
+}
+
+.editor-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--text-faint);
+}
+
+/* 表格工具条：光标在表格里时出现在表格上方 */
+.table-tools {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 8px);
+  padding: 3px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  animation: mn-pop 0.12s ease-out;
+}
+
+.table-tools button {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.table-tools button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.table-tools .table-tools-danger {
+  color: var(--danger);
+}
+
+.table-tools-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-tools {
+    animation: none;
+  }
+}
+
+/* 外部修改冲突提示 */
+.conflict-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--warning-bg);
+  border-bottom: 1px solid var(--warning-border);
+  font-size: 12px;
+}
+
+.conflict-bar span {
+  flex: 1;
+}
+
+/* 专注模式：除光标所在块外柔和压暗 */
+.editor-host.mn-focus .vditor-ir .vditor-reset > * {
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+.editor-host.mn-focus .vditor-ir .vditor-reset > .mn-focus-block {
+  opacity: 1;
+}
+
+/* 让 Vditor 的界面跟随应用配色（宿主元素同时带有 editor-host 与 vditor 两个类） */
+.editor-host.vditor {
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  --border-color: var(--border);
+  --panel-background-color: var(--bg);
+  --toolbar-background-color: var(--bg-chrome);
+  --textarea-background-color: var(--bg);
+  --textarea-text-color: var(--text);
+  --toolbar-icon-color: var(--text-muted);
+  --toolbar-icon-hover-color: var(--text);
+}
+
+.editor-host .vditor-ir {
+  background: var(--bg);
+}

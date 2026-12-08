@@ -1,0 +1,43 @@
+appId: com.marknote.app
+productName: MarkNote
+
+directories:
+  output: release
+  buildResources: build
+
+# 应用包里只放主进程与打包后的后端；前端、主题和 Vditor 资源放在 resources/assets 下
+files:
+  - electron/**/*
+  - package.json
+  # 后端已打包成单文件，不需要再带 node_modules
+  - '!node_modules/**/*'
+
+extraResources:
+  - from: dist
+    to: assets/dist
+  - from: public/themes
+    to: assets/themes
+  - from: node_modules/vditor/dist
+    to: assets/vditor/dist
+  - from: notes
+    to: assets/notes-sample
+    filter:
+      - '**/*'
+      - '!.trash/**'
+
+# 直接用本地已下载的 Electron，不再联网下载
+electronDist: node_modules/electron/dist
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: MarkNote
+  perMachine: false
