@@ -28,6 +28,14 @@ extraResources:
 # 直接用本地已下载的 Electron，不再联网下载
 electronDist: node_modules/electron/dist
 
+# 双击 .md 文件时用 MarkNote 打开
+fileAssociations:
+  - ext: md
+    name: Markdown
+    description: 用 MarkNote 打开 Markdown 文档
+    role: Editor
+    icon: build/icon.ico
+
 win:
   icon: build/icon.ico
   target:

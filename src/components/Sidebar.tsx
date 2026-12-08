@@ -20,6 +20,7 @@ type Props = {
   nodes: TreeNode[];
   activePath: string | null;
   onOpen: (path: string) => void;
+  onOpenExternal: () => void;
   /** 新建并返回新建项的路径，失败返回 null */
   onCreate: (parent: string, type: EntryType) => Promise<string | null>;
   onRename: (from: string, to: string) => Promise<boolean>;
@@ -45,6 +46,7 @@ export function Sidebar({
   nodes,
   activePath,
   onOpen,
+  onOpenExternal,
   onCreate,
   onRename,
   onMove,
@@ -247,6 +249,11 @@ export function Sidebar({
       <div className="panel-head">
         <span className="panel-title">文件</span>
         <span className="panel-actions">
+          <IconButton
+            icon={<FolderOpen size={15} strokeWidth={1.75} />}
+            title="打开 .md 文件"
+            onClick={onOpenExternal}
+          />
           <IconButton
             icon={<FilePlus size={15} strokeWidth={1.75} />}
             title="新建文件"

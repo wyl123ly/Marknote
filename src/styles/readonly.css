@@ -1,0 +1,56 @@
+/* 只读窗口：标题栏里的模式徽标与字号控件，以及预览区 */
+
+.readonly-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.readonly-badge--edit {
+  background: var(--bg-active);
+  color: var(--accent);
+}
+
+.font-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-right: 4px;
+}
+
+.font-size .icon-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.font-size-value {
+  min-width: 20px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* 预览区自己滚动，正文居中，和导出页的排版一致 */
+.readonly-preview {
+  height: 100%;
+  overflow: auto;
+  padding: 40px 56px 72px;
+}
+
+.readonly-content {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.readonly-editor {
+  height: 100%;
+}

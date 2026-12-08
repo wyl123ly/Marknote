@@ -31,6 +31,8 @@ type Props = {
   docPath: string | null;
   /** 出错时的提示，例如图片上传失败 */
   onError?: (message: string) => void;
+  /** 允许粘贴或拖入图片；只读窗口里传 false */
+  allowUpload?: boolean;
 };
 
 type TableAction =
@@ -62,6 +64,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onSelection,
     docPath,
     onError,
+    allowUpload,
   },
   ref,
 ) {
@@ -82,6 +85,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const onSelectionRef = useRef(onSelection);
   const docPathRef = useRef(docPath);
   const onErrorRef = useRef(onError);
+  const allowUploadRef = useRef(allowUpload);
   // 光标所在表格与单元格，工具条按钮靠它们操作，不依赖当前选区
   const tableRef = useRef<HTMLTableElement | null>(null);
   const cellRef = useRef<HTMLTableCellElement | null>(null);
@@ -95,6 +99,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   onSelectionRef.current = onSelection;
   docPathRef.current = docPath;
   onErrorRef.current = onError;
+  allowUploadRef.current = allowUpload;
 
   const contentElement = useCallback((): HTMLElement | null => {
     const vditor = vditorRef.current;
@@ -431,6 +436,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       upload: {
         multiple: true,
         handler: async (files: File[]) => {
+          if (!allowUploadRef.current) {
+            onErrorRef.current?.('这个窗口不能插入图片');
+            return null;
+          }
           const vditor = vditorRef.current;
           if (!vditor) return null;
           for (const file of files) {

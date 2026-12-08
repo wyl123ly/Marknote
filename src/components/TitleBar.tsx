@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   FileCode,
   FileText,
   FileType,
@@ -18,6 +19,7 @@ type Props = {
   title: string;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
+  onReadonly: () => void;
   focusMode: boolean;
   onToggleFocus: () => void;
   outlineOpen: boolean;
@@ -39,6 +41,7 @@ export function TitleBar({
   title,
   sidebarOpen,
   onToggleSidebar,
+  onReadonly,
   focusMode,
   onToggleFocus,
   outlineOpen,
@@ -65,6 +68,11 @@ export function TitleBar({
       </div>
 
       <div className="titlebar-side titlebar-side--end">
+        <IconButton
+          icon={<BookOpen size={17} strokeWidth={1.75} />}
+          title="只读模式（在新窗口打开）"
+          onClick={onReadonly}
+        />
         <IconButton
           icon={<Target size={17} strokeWidth={1.75} />}
           title="专注模式（F8）"
