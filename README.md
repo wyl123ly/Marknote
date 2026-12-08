@@ -99,7 +99,6 @@ npm run build:desktop
 - 构建脚本已经把 Electron 和 electron-builder 的下载源指向 npmmirror 镜像；要换源可以设置 `ELECTRON_MIRROR` 和 `ELECTRON_BUILDER_BINARIES_MIRROR`。
 - 如果 npm 没有执行依赖的安装脚本，Electron 二进制不会自动下载，先运行 `node node_modules/electron/install.js`。
 - 输出目录可以改到别处：`npx electron-builder --win --x64 --config electron-builder.yml --config.directories.output=<目录>`。
-- 不打包直接运行桌面版：先 `npx esbuild server/index.ts --bundle --platform=node --format=cjs --target=node22 --outfile=electron/server.cjs`，再 `npx electron .`。
 
 ## 使用
 
@@ -111,7 +110,7 @@ npm run build:desktop
 | Ctrl+\\ | 开或关文件栏 |
 | F8 | 专注模式 |
 
-标题栏只有四个按钮：文件栏、专注、主题、更多（大纲与导出）。工具栏是隐藏的，编辑器内置的 Markdown 快捷键仍然可用（Ctrl+B 粗体、Ctrl+I 斜体、Ctrl+K 链接、Ctrl+Z 撤销）。
+标题栏只有四个按钮：文件栏、专注、主题、更多（大纲与导出）。工具栏由样式隐藏，但保留了粗体、斜体、链接、撤销等按钮，所以 Ctrl+B、Ctrl+I、Ctrl+K、Ctrl+Z 这些快捷键仍然可用。
 
 ### 笔记存在哪里
 
@@ -180,7 +179,7 @@ docs/        截图与开发笔记
 - 表头单元格里含 `|` 时，表格工具条不生效。
 - 只在 Chromium 内核下验证过，没有做移动端适配，也没有自动化测试。
 
-完整的清单和后续计划见 [docs/功能清单与改进建议.md](docs/功能清单与改进建议.md)。
+开发时整理的完整清单（含已知问题、体验改进和工程待办）见 [docs/功能清单与改进建议.md](docs/功能清单与改进建议.md)；其中提到的本地快照和回收站文件不在仓库里。
 
 ## 贡献
 
