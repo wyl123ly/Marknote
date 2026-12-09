@@ -63,6 +63,9 @@ export function useDocument({ editorRef }: Args) {
   const saveTimerRef = useRef<number | null>(null);
   // 最近一次读盘或写盘拿到的修改时间：用来认出自己刚写的那次变更推送
   const lastSavedMtimeRef = useRef(0);
+  // 输入次数，以及 Vditor 最近一次序列化好的内容：没再输入时保存直接用它，省掉一次整篇序列化
+  const editCountRef = useRef(0);
+  const lastValueRef = useRef<{ value: string; edits: number } | null>(null);
   const editorReadyRef = useRef(false);
   const pendingRef = useRef<{ content: string; dir: string } | null>(null);
   // 最近一次落盘或载入的 Markdown，用于判断输入回调是否带来了真实修改
@@ -120,7 +123,11 @@ export function useDocument({ editorRef }: Args) {
       }, AUTOSAVE_DELAY);
       return;
     }
-    const content = editor.getValue();
+    // 没有再输入的话，直接用 Vditor 上次序列化好的内容（它和 getValue 走的是同一条路）
+    const cached = lastValueRef.current;
+    const content =
+      cached && cached.edits === editCountRef.current ? cached.value : editor.getValue();
+    lastValueRef.current = null;
     const previous = savedContentRef.current;
     // 先记下即将落盘的内容，避免保存期间收到自己的变更推送时误判为冲突
     savedContentRef.current = content;
@@ -155,6 +162,7 @@ export function useDocument({ editorRef }: Args) {
         suppressScrollUntilRef.current = Date.now() + 600;
         savedContentRef.current = content;
         lastSavedMtimeRef.current = mtime;
+        lastValueRef.current = null;
         loadIntoEditor(content, dirOf(path));
         // 没有记录时回到顶部，否则会沿用上一篇文档的滚动位置
         const savedScroll = readScrollMap()[path];
@@ -189,6 +197,7 @@ export function useDocument({ editorRef }: Args) {
 
   /** 每次输入都会调用（不带内容），保证连续打字时不会在打字中途触发保存 */
   const handleEdit = useCallback(() => {
+    editCountRef.current += 1;
     markDirty();
   }, [markDirty]);
 
@@ -196,8 +205,11 @@ export function useDocument({ editorRef }: Args) {
     (value: string) => {
       if (!activePathRef.current) return;
       setWordCount(countWords(value));
-      // 普通输入由 handleEdit 标记；这里处理表格操作这类直接给出新内容的情况
-      if (value !== savedContentRef.current) markDirty();
+      // 记下 Vditor 刚序列化好的内容，保存时可能直接复用
+      lastValueRef.current = { value, edits: editCountRef.current };
+      // 普通输入已经由 handleEdit 标记并计时；这里只处理表格操作这类直接给出新内容的情况，
+      // 计时器已经在跑就不必再重置，否则保存会被推迟到 Vditor 的防抖回调之后
+      if (value !== savedContentRef.current && saveTimerRef.current === null) markDirty();
     },
     [markDirty],
   );
