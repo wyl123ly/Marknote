@@ -26,6 +26,8 @@
   --statusbar-h: 28px;
   --sidebar-w: 248px;
   --outline-w: 232px;
+  /* 正文最大行宽：与编辑器一致（Vditor 的 preview.maxWidth） */
+  --measure: 860px;
   --radius-sm: 7px;
   --radius-md: 11px;
   --radius-lg: 14px;

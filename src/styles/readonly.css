@@ -47,7 +47,7 @@
 }
 
 .readonly-content {
-  max-width: 860px;
+  max-width: var(--measure);
   margin: 0 auto;
 }
 

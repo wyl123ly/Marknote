@@ -128,3 +128,41 @@
 .vditor-wysiwyg .vditor-toc::before {
   content: none;
 }
+
+/* ---------- 排版细节 ---------- */
+
+/* 中文标点不落在行首；长网址按字符折行 */
+.vditor-reset {
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+/* 标题行宽均衡，段落与列表避免孤字 */
+.vditor-reset h1,
+.vditor-reset h2,
+.vditor-reset h3,
+.vditor-reset h4,
+.vditor-reset h5,
+.vditor-reset h6 {
+  text-wrap: balance;
+}
+
+.vditor-reset p,
+.vditor-reset li {
+  text-wrap: pretty;
+}
+
+/* 文档开头不顶出一段空白 */
+.vditor-reset > :first-child {
+  margin-top: 0;
+}
+
+/* 紧凑列表的条目之间留一点空隙，宽松列表本来就有段间距 */
+.vditor-reset ul[data-tight='true'] > li + li,
+.vditor-reset ol[data-tight='true'] > li + li {
+  margin-top: 0.3em;
+}
+
+.vditor-reset pre {
+  tab-size: 4;
+}

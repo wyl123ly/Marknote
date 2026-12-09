@@ -22,6 +22,13 @@
   height: 100%;
 }
 
+/* 正文：Vditor 用内联 padding 把行宽限制在 860 像素并居中，这里只补上下留白，让首尾不贴纸边 */
+.editor-host .vditor-ir .vditor-reset {
+  padding-top: 36px !important;
+  padding-bottom: 72px !important;
+  caret-color: var(--accent);
+}
+
 /* 工具栏始终隐藏，只保留键盘快捷键 */
 .editor-host .vditor-toolbar {
   display: none;
