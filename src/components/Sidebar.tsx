@@ -278,7 +278,7 @@ export function Sidebar({
         onDrop={(event) => dropOnFolder(event, '')}
       >
         {nodes.length === 0 ? (
-          <p className="tree-empty">笔记目录为空</p>
+          <p className="tree-empty">笔记目录为空，点上方的图标新建一篇</p>
         ) : (
           <ul>{nodes.map((node) => renderItem(node, 0))}</ul>
         )}

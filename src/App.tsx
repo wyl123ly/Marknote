@@ -40,6 +40,7 @@ export default function App() {
   useShortcuts({
     'mod+s': () => void doc.save(),
     'mod+\\': () => toggle('sidebarOpen'),
+    'mod+shift+o': () => toggle('outlineOpen'),
     F8: () => toggle('focusMode'),
   });
 

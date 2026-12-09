@@ -100,6 +100,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   // 光标所在表格与单元格，工具条按钮靠它们操作，不依赖当前选区
   const tableRef = useRef<HTMLTableElement | null>(null);
   const cellRef = useRef<HTMLTableCellElement | null>(null);
+  const activeHeadingIdRef = useRef<string | null>(null);
   const [tableTools, setTableTools] = useState<{ top: number; left: number } | null>(null);
 
   themeRef.current = theme;
@@ -152,6 +153,16 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           activeId !== null && span.getAttribute('data-target-id') === activeId,
         );
       });
+      // 当前章节换了就把大纲里那一行滚进视野，大纲很长时不用手动找
+      if (activeId !== activeHeadingIdRef.current) {
+        activeHeadingIdRef.current = activeId;
+        const row = activeId
+          ? (target.querySelector(
+              'span[data-target-id="' + CSS.escape(activeId) + '"]',
+            ) as HTMLElement | null)
+          : null;
+        row?.scrollIntoView({ block: 'nearest' });
+      }
     },
     [contentElement, outlineRef],
   );
@@ -605,6 +616,32 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   useEffect(() => {
     renderOutline();
   }, [outlineOpen, renderOutline]);
+
+  // 点击大纲：平滑滚动到标题，并在上方留一点空隙；系统开了"减少动态效果"时直接跳
+  useEffect(() => {
+    const outline = outlineRef.current;
+    if (!outline) return;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      // 折叠箭头交给 Vditor 自己处理
+      if (!target || target.closest('.vditor-outline__action')) return;
+      const row = target.closest('span[data-target-id]');
+      const id = row?.getAttribute('data-target-id');
+      const content = contentElement();
+      if (!id || !content) return;
+      const heading = content.querySelector('#' + CSS.escape(id));
+      if (!(heading instanceof HTMLElement)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      content.scrollTo({
+        top: Math.max(0, heading.offsetTop - 24),
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+    };
+    outline.addEventListener('click', onClick, true);
+    return () => outline.removeEventListener('click', onClick, true);
+  }, [contentElement, outlineOpen]);
 
   useImperativeHandle(
     ref,

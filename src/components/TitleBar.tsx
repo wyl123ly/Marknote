@@ -93,6 +93,7 @@ export function TitleBar({
           <DropdownItem
             icon={<ListTree size={15} strokeWidth={1.75} />}
             label="大纲"
+            shortcut="Ctrl+Shift+O"
             checked={outlineOpen}
             keepOpen
             onSelect={onToggleOutline}
