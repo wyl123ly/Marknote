@@ -10,6 +10,7 @@ type Props = {
   theme: ThemeName;
   focusMode: boolean;
   onInput: (value: string) => void;
+  onEdit: () => void;
   onReady: () => void;
   hasDocument: boolean;
   conflict: Conflict | null;
@@ -29,6 +30,7 @@ export function EditorPane({
   theme,
   focusMode,
   onInput,
+  onEdit,
   onReady,
   hasDocument,
   conflict,
@@ -60,6 +62,7 @@ export function EditorPane({
           theme={theme}
           focusMode={focusMode}
           onInput={onInput}
+          onEdit={onEdit}
           onReady={onReady}
           onScroll={onScroll}
           onSelection={onSelection}

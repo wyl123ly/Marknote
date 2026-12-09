@@ -61,6 +61,8 @@ export function useDocument({ editorRef }: Args) {
 
   const activePathRef = useRef<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  // 最近一次读盘或写盘拿到的修改时间：用来认出自己刚写的那次变更推送
+  const lastSavedMtimeRef = useRef(0);
   const editorReadyRef = useRef(false);
   const pendingRef = useRef<{ content: string; dir: string } | null>(null);
   // 最近一次落盘或载入的 Markdown，用于判断输入回调是否带来了真实修改
@@ -110,13 +112,22 @@ export function useDocument({ editorRef }: Args) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
+    // 输入法组字期间不落盘，否则磁盘上会留下还没上屏的拼音；等一会儿再试
+    if (editor.isComposing()) {
+      saveTimerRef.current = window.setTimeout(() => {
+        saveTimerRef.current = null;
+        void save();
+      }, AUTOSAVE_DELAY);
+      return;
+    }
     const content = editor.getValue();
     const previous = savedContentRef.current;
     // 先记下即将落盘的内容，避免保存期间收到自己的变更推送时误判为冲突
     savedContentRef.current = content;
     setSaveState('saving');
     try {
-      await api.saveFile(path, content);
+      const result = await api.saveFile(path, content);
+      lastSavedMtimeRef.current = result.mtime;
       if (activePathRef.current !== path) return;
       setSaveState('saved');
       setLastSavedAt(Date.now());
@@ -143,6 +154,7 @@ export function useDocument({ editorRef }: Args) {
         setActivePath(path);
         suppressScrollUntilRef.current = Date.now() + 600;
         savedContentRef.current = content;
+        lastSavedMtimeRef.current = mtime;
         loadIntoEditor(content, dirOf(path));
         // 没有记录时回到顶部，否则会沿用上一篇文档的滚动位置
         const savedScroll = readScrollMap()[path];
@@ -163,21 +175,31 @@ export function useDocument({ editorRef }: Args) {
     [loadIntoEditor, save],
   );
 
+  /** 标记为未保存并重新计时自动保存 */
+  const markDirty = useCallback(() => {
+    if (!activePathRef.current) return;
+    setSaveState('dirty');
+    if (conflictRef.current) return;
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      void save();
+    }, AUTOSAVE_DELAY);
+  }, [save]);
+
+  /** 每次输入都会调用（不带内容），保证连续打字时不会在打字中途触发保存 */
+  const handleEdit = useCallback(() => {
+    markDirty();
+  }, [markDirty]);
+
   const handleInput = useCallback(
     (value: string) => {
       if (!activePathRef.current) return;
       setWordCount(countWords(value));
-      // Vditor 的 input 回调是防抖的，内容与已保存内容一致时不算修改
-      if (value === savedContentRef.current) return;
-      setSaveState('dirty');
-      if (conflictRef.current) return;
-      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = window.setTimeout(() => {
-        saveTimerRef.current = null;
-        void save();
-      }, AUTOSAVE_DELAY);
+      // 普通输入由 handleEdit 标记；这里处理表格操作这类直接给出新内容的情况
+      if (value !== savedContentRef.current) markDirty();
     },
-    [save],
+    [markDirty],
   );
 
   // 启动：读取文件树，并打开上次编辑的文件
@@ -288,12 +310,18 @@ export function useDocument({ editorRef }: Args) {
 
   // 外部修改：刷新文件树；当前文件被改动时按是否有未保存修改决定载入还是提示冲突
   const handleExternalChange = useCallback(
-    async (changedPath: string) => {
-      scheduleRefresh();
+    async (changedPath: string, mtime?: number) => {
       const path = activePathRef.current;
+      // 自己刚写盘的那次推送不用回读，文件树也不会变
+      if (path && changedPath === path && mtime !== undefined && mtime === lastSavedMtimeRef.current) {
+        return;
+      }
+      scheduleRefresh();
       if (!path || changedPath !== path) return;
       try {
-        const { content } = await api.readFile(path);
+        const file = await api.readFile(path);
+        lastSavedMtimeRef.current = file.mtime;
+        const content = file.content;
         if (content === savedContentRef.current) return;
         const current = editorRef.current?.getValue() ?? '';
         if (current === savedContentRef.current) {
@@ -327,9 +355,9 @@ export function useDocument({ editorRef }: Args) {
     const source = new EventSource('/api/events');
     source.onmessage = (event) => {
       try {
-        const data = JSON.parse(event.data) as { type?: string; path?: string };
+        const data = JSON.parse(event.data) as { type?: string; path?: string; mtime?: number };
         if (data.type === 'change' && typeof data.path === 'string') {
-          void handleExternalChange(data.path);
+          void handleExternalChange(data.path, data.mtime);
         }
       } catch {
         // 忽略无法解析的消息
@@ -446,6 +474,7 @@ export function useDocument({ editorRef }: Args) {
     setNotice,
     openFile,
     handleInput,
+    handleEdit,
     handleEditorReady,
     save,
     flush,

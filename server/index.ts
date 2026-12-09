@@ -383,7 +383,11 @@ watcher.on('all', (_event, target) => {
     rel,
     setTimeout(() => {
       pendingChanges.delete(rel);
-      broadcast({ type: 'change', path: rel });
+      // 带上修改时间：页面据此认出自己刚保存的那次变更，不用再回读一遍
+      void fs
+        .stat(target)
+        .then((stat) => broadcast({ type: 'change', path: rel, mtime: stat.mtimeMs }))
+        .catch(() => broadcast({ type: 'change', path: rel }));
     }, 150),
   );
 });

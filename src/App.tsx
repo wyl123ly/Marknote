@@ -153,6 +153,7 @@ export default function App() {
           theme={prefs.theme}
           focusMode={prefs.focusMode}
           onInput={doc.handleInput}
+          onEdit={doc.handleEdit}
           onReady={doc.handleEditorReady}
           onScroll={doc.handleScroll}
           onSelection={doc.setSelectedChars}

@@ -204,6 +204,8 @@ button {
   background: var(--bg-chrome);
   color: var(--text-faint);
   font-size: 12px;
+  /* 数字等宽：字数和保存时间跳动时不会左右抖 */
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
 }

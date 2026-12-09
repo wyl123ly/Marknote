@@ -10,6 +10,8 @@ export type EditorHandle = {
   /** 载入文档；dir 为文档所在目录，用于解析文档里的相对路径图片 */
   load: (content: string, dir: string) => void;
   getValue: () => string;
+  /** 输入法是否正在组字；组字期间不落盘 */
+  isComposing: () => boolean;
   setTheme: (theme: ThemeName) => void;
   /** 正文滚动容器当前的滚动位置 */
   getScroll: () => number;
@@ -22,6 +24,8 @@ type Props = {
   theme: ThemeName;
   focusMode: boolean;
   onInput: (value: string) => void;
+  /** 每次输入都会调用，不带内容：用来立刻标记未保存并重置自动保存计时 */
+  onEdit?: () => void;
   onReady: () => void;
   /** 正文滚动时回调当前滚动位置 */
   onScroll?: (top: number) => void;
@@ -59,6 +63,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     theme,
     focusMode,
     onInput,
+    onEdit,
     onReady,
     onScroll,
     onSelection,
@@ -80,12 +85,18 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const themeRef = useRef(theme);
   const focusRef = useRef(focusMode);
   const onInputRef = useRef(onInput);
+  const onEditRef = useRef(onEdit);
   const onReadyRef = useRef(onReady);
   const onScrollRef = useRef(onScroll);
   const onSelectionRef = useRef(onSelection);
   const docPathRef = useRef(docPath);
   const onErrorRef = useRef(onError);
   const allowUploadRef = useRef(allowUpload);
+  // 大纲：上次渲染时的标题签名、渲染到的容器，以及给 Vditor 用的目录缓存
+  const outlineSignatureRef = useRef('');
+  const outlineTargetRef = useRef<Element | null>(null);
+  const tocCacheRef = useRef('');
+  const fallbackTargetRef = useRef<HTMLDivElement | null>(null);
   // 光标所在表格与单元格，工具条按钮靠它们操作，不依赖当前选区
   const tableRef = useRef<HTMLTableElement | null>(null);
   const cellRef = useRef<HTMLTableCellElement | null>(null);
@@ -94,6 +105,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   themeRef.current = theme;
   focusRef.current = focusMode;
   onInputRef.current = onInput;
+  onEditRef.current = onEdit;
   onReadyRef.current = onReady;
   onScrollRef.current = onScroll;
   onSelectionRef.current = onSelection;
@@ -157,13 +169,27 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 
   const renderOutline = useCallback(() => {
     const vditor = vditorRef.current;
-    const target = outlineRef.current;
-    if (!vditor || !target || !readyRef.current) return;
+    if (!vditor || !readyRef.current) return;
     const inner = vditor.vditor;
-    const contentElementOfMode = inner[inner.currentMode]?.element;
-    if (!contentElementOfMode) return;
-    const html = Vditor.outlineRender(contentElementOfMode, target, inner);
-    if (!html) target.innerHTML = NO_HEADINGS;
+    const content = inner[inner.currentMode]?.element;
+    if (!content) return;
+    const target = outlineRef.current;
+    // 标题没变、面板也没换就不重建：重建要把全部标题重新解析一遍，既费时又会让面板闪烁
+    const signature = Array.from(content.querySelectorAll('h1,h2,h3,h4,h5,h6'))
+      .map((item) => item.tagName + (item.id || '') + (item.textContent || ''))
+      .join('\u0001');
+    if (signature === outlineSignatureRef.current && target === outlineTargetRef.current) {
+      if (target) updateActiveHeading();
+      return;
+    }
+    outlineSignatureRef.current = signature;
+    outlineTargetRef.current = target;
+    // 面板收起时也要更新缓存，正文里的 [ToC] 才有内容
+    const renderTarget =
+      target ?? (fallbackTargetRef.current ??= document.createElement('div'));
+    const html = Vditor.outlineRender(content, renderTarget, inner);
+    tocCacheRef.current = html;
+    if (target && !html) target.innerHTML = NO_HEADINGS;
     updateActiveHeading();
   }, [outlineRef, updateActiveHeading]);
 
@@ -202,11 +228,6 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       reportSelection();
     }, SELECTION_REPORT_DELAY);
   }, [reportSelection]);
-
-  /** 空文档显示占位提示 */
-  const setEmpty = useCallback((value: string) => {
-    hostRef.current?.classList.toggle('mn-empty', value.trim() === '');
-  }, []);
 
   /** 光标在表格里时，在表格上方显示工具条 */
   const updateTableTools = useCallback(() => {
@@ -381,7 +402,6 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       // Vditor 的 setValue 不会触发输入回调，这里直接把改好的 Markdown 交给应用
       onInputRef.current(nextMarkdown);
       renderOutline();
-      setEmpty(nextMarkdown);
 
       // 重新渲染后按位置找回表格与单元格，把光标放回去
       const restored = removeTable
@@ -396,7 +416,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       refreshFocus();
       updateTableTools();
     },
-    [contentElement, placeCaret, refreshFocus, renderOutline, setEmpty, updateTableTools],
+    [contentElement, placeCaret, refreshFocus, renderOutline, updateTableTools],
   );
 
   useEffect(() => {
@@ -488,6 +508,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       after() {
         if (disposed) return;
         readyRef.current = true;
+        // Vditor 每次输入都会重建它内置的大纲（遍历并重新解析全部标题），我们只用右侧面板，这里改成返回缓存
+        vditor.vditor.outline.render = () => tocCacheRef.current;
         applyTheme(themeRef.current);
         renderOutline();
         onReadyRef.current();
@@ -495,11 +517,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       input(value) {
         // 载入文档触发的 input 不算用户修改
         if (loadingRef.current) return;
+        // 这里只取内容（Vditor 已经防抖过）；每次输入的即时处理放在下面的 input 事件里
         onInputRef.current(value);
-        scheduleOutline();
-        keepRef.current = false;
-        refreshFocus();
-        setEmpty(value);
       },
     });
     vditorRef.current = vditor;
@@ -532,9 +551,20 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       updateTableTools();
       onScrollRef.current?.(target.scrollTop);
     };
+    // 每次输入都立刻标记未保存并重置自动保存计时：Vditor 的 input 回调是防抖的，只靠它会让保存落在打字中途
+    const onInputEvent = (event: Event) => {
+      if (loadingRef.current) return;
+      // 输入法组字期间的中间状态不处理，组字结束时会再触发一次
+      if ((event as InputEvent).isComposing) return;
+      onEditRef.current?.();
+      scheduleOutline();
+      keepRef.current = false;
+      refreshFocus();
+    };
     document.addEventListener('mousedown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('selectionchange', onSelectionChange);
+    host.addEventListener('input', onInputEvent, true);
     host.addEventListener('scroll', onScrollEvent, true);
 
     return () => {
@@ -547,6 +577,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       document.removeEventListener('mousedown', onPointerDown, true);
       document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('selectionchange', onSelectionChange);
+      host.removeEventListener('input', onInputEvent, true);
       host.removeEventListener('scroll', onScrollEvent, true);
       try {
         vditor.destroy();
@@ -562,7 +593,6 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     scheduleFollow,
     scheduleOutline,
     scheduleSelectionReport,
-    setEmpty,
     updateTableTools,
   ]);
 
@@ -589,7 +619,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         } finally {
           loadingRef.current = false;
         }
-        setEmpty(content);
+        // 换了一篇文档，强制重建一次大纲
+        outlineSignatureRef.current = '';
         renderOutline();
         keepRef.current = false;
         refreshFocus();
@@ -600,6 +631,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       },
       getValue() {
         return vditorRef.current?.getValue() ?? '';
+      },
+      isComposing() {
+        return vditorRef.current?.vditor.ir?.composingLock === true;
       },
       setTheme(name) {
         applyTheme(name);
@@ -616,7 +650,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         });
       },
     }),
-    [applyTheme, contentElement, refreshFocus, renderOutline, setEmpty],
+    [applyTheme, contentElement, refreshFocus, renderOutline],
   );
 
   return (

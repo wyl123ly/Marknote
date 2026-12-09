@@ -27,14 +27,6 @@
   display: none;
 }
 
-/* 空文档的占位提示：空文档时编辑区没有子元素，光标正好停在提示文字前面 */
-.editor-host.mn-empty .vditor-ir .vditor-reset::before {
-  content: '开始写作…';
-  color: var(--text-faint);
-  pointer-events: none;
-  user-select: none;
-}
-
 .editor-empty {
   position: absolute;
   inset: 0;

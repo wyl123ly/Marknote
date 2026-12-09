@@ -79,6 +79,8 @@ export function applyFocusBlock(
   keep = false,
 ): void {
   if (keep) return;
+  // 关闭时如果没有可清理的标记就直接返回，输入时不必每次都遍历整篇
+  if (!enabled && !host.classList.contains('mn-focus')) return;
   host
     .querySelectorAll('.mn-focus-block')
     .forEach((el) => el.classList.remove('mn-focus-block'));
