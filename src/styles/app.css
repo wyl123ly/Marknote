@@ -146,7 +146,12 @@ button {
   color: var(--text-muted);
   transition:
     background-color 0.12s,
-    color 0.12s;
+    color 0.12s,
+    transform 0.08s;
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
 }
 
 .icon-btn:hover {
@@ -166,7 +171,13 @@ button {
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   color: var(--text);
-  transition: background-color 0.12s;
+  transition:
+    background-color 0.12s,
+    transform 0.08s;
+}
+
+.text-btn:active {
+  transform: scale(0.97);
 }
 
 .text-btn:hover {
@@ -217,6 +228,7 @@ button {
 
 .statusbar-notice {
   color: var(--text-secondary);
+  animation: mn-fade 0.18s ease-out;
 }
 
 .statusbar-sel {
@@ -229,6 +241,25 @@ button {
 
 .statusbar-error {
   color: var(--danger);
+  animation: mn-fade 0.18s ease-out;
+}
+
+@keyframes mn-fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusbar-notice,
+  .statusbar-error {
+    animation: none;
+  }
 }
 
 .statusbar-spacer {
